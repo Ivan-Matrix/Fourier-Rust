@@ -7,22 +7,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. 获取 GitHub 仓库代码
       - name: Checkout
         uses: actions/checkout@v6
 
+      # 2. 安装 Rust
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      # 3. 编译 Rust 程序
       - name: Build
         run: cargo build --release
 
+      # 4. 下载 MNIST 数据集
       - name: Download MNIST training data
         run: |
           mkdir -p data
@@ -38,8 +42,60 @@ jobs:
           gzip -df data/train-images-idx3-ubyte.gz
           gzip -df data/train-labels-idx1-ubyte.gz
 
+      # 5. 运行 MNIST 程序并保存输出
       - name: Run MNIST Reader
-        run: cargo run --release
+        run: |
+          cargo run --release | tee mnist-results.txt
 
+      # 6. 自动更新 README
+      - name: Update README
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md")
+          output = Path("mnist-results.txt").read_text().rstrip()
+
+          content = readme.read_text()
+
+          start = "<!-- MNIST-RESULTS-START -->"
+          end = "<!-- MNIST-RESULTS-END -->"
+
+          if start not in content or end not in content:
+              raise SystemExit("README markers not found")
+
+          if content.index(start) > content.index(end):
+              raise SystemExit("README markers are in the wrong order")
+
+          before, remainder = content.split(start, 1)
+          _, after = remainder.split(end, 1)
+
+          result = (
+              start + "\n"
+              + "```text\n"
+              + output
+              + "\n```\n"
+              + end
+          )
+
+          readme.write_text(before + result + after)
+          PY
+
+      # 7. 自动提交 README 修改
+      - name: Commit README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update MNIST results in README"
+            git push
+          else
+            echo "README is already up to date."
+          fi
+
+      # 8. 运行测试
       - name: Test
         run: cargo test
