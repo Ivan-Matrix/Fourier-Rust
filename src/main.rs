@@ -1,3 +1,4 @@
+pub mod matrix;
 
 use std::fs;
 use std::io;
