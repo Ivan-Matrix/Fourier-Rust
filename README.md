@@ -1,10 +1,12 @@
-
 # Rust Neural Network
 
-A CPU-first neural network written in pure Rust.
+这是以CPU和Rust为核心的神经网络。
 
-The goal is to make neural networks accessible on ordinary CPUs,
-without requiring expensive GPUs or cloud computing.
+当下既有聊天机器人巨头，又有蒸蒸日上的Rust以安全可靠的名义作用在CPU上。
+
+也像FreeBSD的佳话，以固定而又少量的开发者维护者着一个优秀的健壮的操作系统。
+
+天时地利人和，本项目初衷绕过 GPU 和 CUDA ，减轻被支配的焦虑。
 
 ## MNIST Dataset Reader
 
