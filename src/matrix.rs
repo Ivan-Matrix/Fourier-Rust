@@ -1,196 +1,143 @@
+pub fn matrix_add(
+    a: &[f32],
+    b: &[f32],
+) -> Vec<f32> {
+    assert_eq!(a.len(), b.len());
 
-use std::fmt;
+    a.iter()
+        .zip(b.iter())
+        .map(|(&x, &y)| x + y)
+        .collect()
+}
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct Matrix {
+pub fn matrix_sub(
+    a: &[f32],
+    b: &[f32],
+) -> Vec<f32> {
+    assert_eq!(a.len(), b.len());
+
+    a.iter()
+        .zip(b.iter())
+        .map(|(&x, &y)| x - y)
+        .collect()
+}
+
+pub fn matrix_mul_elementwise(
+    a: &[f32],
+    b: &[f32],
+) -> Vec<f32> {
+    assert_eq!(a.len(), b.len());
+
+    a.iter()
+        .zip(b.iter())
+        .map(|(&x, &y)| x * y)
+        .collect()
+}
+
+pub fn transpose(
+    input: &[f32],
     rows: usize,
     cols: usize,
-    data: Vec<f64>,
+) -> Vec<f32> {
+    assert_eq!(input.len(), rows * cols);
+
+    let mut output = vec![0.0; input.len()];
+
+    for i in 0..rows {
+        for j in 0..cols {
+            output[j * rows + i] = input[i * cols + j];
+        }
+    }
+
+    output
 }
 
-impl Matrix {
-    // Create a matrix from a vector
-    pub fn new(
-        rows: usize,
-        cols: usize,
-        data: Vec<f64>,
-    ) -> Result<Self, String> {
-        if rows == 0 || cols == 0 {
-            return Err("Matrix dimensions must be positive".into());
-        }
+pub fn matmul(
+    a: &[f32],
+    b: &[f32],
+    m: usize,
+    n: usize,
+    k: usize,
+) -> Vec<f32> {
+    assert_eq!(a.len(), m * k);
+    assert_eq!(b.len(), k * n);
 
-        let expected = rows
-            .checked_mul(cols)
-            .ok_or("Matrix dimensions overflow")?;
+    let mut c = vec![0.0; m * n];
 
-        if data.len() != expected {
-            return Err(format!(
-                "Expected {} elements, got {}",
-                expected,
-                data.len()
-            ));
-        }
+    for i in 0..m {
+        for p in 0..k {
+            let av = a[i * k + p];
 
-        Ok(Self { rows, cols, data })
-    }
-
-    // Create a matrix filled with zeros
-    pub fn zeros(rows: usize, cols: usize) -> Result<Self, String> {
-        let size = rows
-            .checked_mul(cols)
-            .ok_or("Matrix dimensions overflow")?;
-
-        Self::new(rows, cols, vec![0.0; size])
-    }
-
-    // Get matrix dimensions
-    pub fn shape(&self) -> (usize, usize) {
-        (self.rows, self.cols)
-    }
-
-    // Get an element
-    pub fn get(&self, row: usize, col: usize) -> Option<f64> {
-        if row >= self.rows || col >= self.cols {
-            return None;
-        }
-
-        Some(self.data[row * self.cols + col])
-    }
-
-    // Matrix addition
-    pub fn add(&self, other: &Matrix) -> Result<Matrix, String> {
-        if self.shape() != other.shape() {
-            return Err("Matrix dimensions do not match".into());
-        }
-
-        let data = self.data
-            .iter()
-            .zip(other.data.iter())
-            .map(|(a, b)| a + b)
-            .collect();
-
-        Matrix::new(self.rows, self.cols, data)
-    }
-
-    // Matrix multiplication
-    pub fn matmul(&self, other: &Matrix) -> Result<Matrix, String> {
-        if self.cols != other.rows {
-            return Err("Invalid dimensions for matrix multiplication".into());
-        }
-
-        let mut result = Matrix::zeros(self.rows, other.cols)?;
-
-        for i in 0..self.rows {
-            for k in 0..self.cols {
-                for j in 0..other.cols {
-                    let a = self.data[i * self.cols + k];
-                    let b = other.data[k * other.cols + j];
-
-                    result.data[i * other.cols + j] += a * b;
-                }
+            for j in 0..n {
+                c[i * n + j] += av * b[p * n + j];
             }
         }
-
-        Ok(result)
     }
 
-    // ReLU activation function
-    pub fn relu(&self) -> Matrix {
-        let data = self.data
-            .iter()
-            .map(|&x| x.max(0.0))
-            .collect();
-
-        Matrix {
-            rows: self.rows,
-            cols: self.cols,
-            data,
-        }
-    }
+    c
 }
 
-// Print matrix
-impl fmt::Display for Matrix {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for i in 0..self.rows {
-            write!(f, "[")?;
+pub fn matvec(
+    a: &[f32],
+    x: &[f32],
+    rows: usize,
+    cols: usize,
+) -> Vec<f32> {
+    assert_eq!(a.len(), rows * cols);
+    assert_eq!(x.len(), cols);
 
-            for j in 0..self.cols {
-                write!(f, "{:8.3}", self.data[i * self.cols + j])?;
-            }
+    let mut output = vec![0.0; rows];
 
-            writeln!(f, " ]")?;
+    for i in 0..rows {
+        let mut sum = 0.0;
+
+        for j in 0..cols {
+            sum += a[i * cols + j] * x[j];
         }
 
-        Ok(())
+        output[i] = sum;
     }
+
+    output
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_matrix_addition() {
-        let a = Matrix::new(2, 2, vec![
-            1.0, 2.0,
-            3.0, 4.0,
-        ]).unwrap();
-
-        let b = Matrix::new(2, 2, vec![
-            5.0, 6.0,
-            7.0, 8.0,
-        ]).unwrap();
-
-        let result = a.add(&b).unwrap();
-
-        assert_eq!(
-            result,
-            Matrix::new(2, 2, vec![
-                6.0, 8.0,
-                10.0, 12.0,
-            ]).unwrap()
-        );
-    }
-
-    #[test]
-    fn test_matrix_multiplication() {
-        let a = Matrix::new(2, 2, vec![
-            1.0, 2.0,
-            3.0, 4.0,
-        ]).unwrap();
-
-        let b = Matrix::new(2, 2, vec![
-            5.0, 6.0,
-            7.0, 8.0,
-        ]).unwrap();
-
-        let result = a.matmul(&b).unwrap();
-
-        assert_eq!(
-            result,
-            Matrix::new(2, 2, vec![
-                19.0, 22.0,
-                43.0, 50.0,
-            ]).unwrap()
-        );
-    }
-
-    #[test]
-    fn test_relu() {
-        let a = Matrix::new(2, 2, vec![
-            -1.0, 2.0,
-            -3.0, 4.0,
-        ]).unwrap();
-
-        let result = a.relu();
-
-        assert_eq!(
-            result,
-            Matrix::new(2, 2, vec![
-                0.0, 2.0,
-                0.0, 4.0,
-            ]).unwrap()
-        );
-    }
+pub fn sum(input: &[f32]) -> f32 {
+    input.iter().sum()
 }
+
+pub fn mean(input: &[f32]) -> f32 {
+    assert!(!input.is_empty());
+
+    sum(input) / input.len() as f32
+}
+
+pub fn max(input: &[f32]) -> f32 {
+    input.iter()
+        .copied()
+        .fold(f32::NEG_INFINITY, f32::max)
+}
+
+pub fn min(input: &[f32]) -> f32 {
+    input.iter()
+        .copied()
+        .fold(f32::INFINITY, f32::min)
+}
+
+pub fn dot(a: &[f32], b: &[f32]) -> f32 {
+    assert_eq!(a.len(), b.len());
+
+    a.iter()
+        .zip(b.iter())
+        .map(|(&x, &y)| x * y)
+        .sum()
+}
+
+pub fn l2_norm(input: &[f32]) -> f32 {
+    input.iter()
+        .map(|&x| x * x)
+        .sum::<f32>()
+        .sqrt()
+}
+
+#[cfg(target_arch = "x86_64")]
+use std::arch::x86_64::*;
