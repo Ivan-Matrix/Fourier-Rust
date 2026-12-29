@@ -1,4 +1,4 @@
-# Rust Neural Network
+# Rust Neural Network （或者傅立叶级数壳）
 
 > 当下既有聊天机器人巨头，又有蒸蒸日上的 Rust 以安全可靠的名义作用在 CPU 上。
 >
