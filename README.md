@@ -18,7 +18,45 @@ This project currently reads the MNIST handwritten digit dataset.
 ### Latest Run
 
 <!-- MNIST-RESULTS-START -->
-Waiting for the first MNIST run.
+```text
+MNIST Dataset Loaded!
+Images: 60000
+Labels: 60000
+Image size: 28 x 28
+
+First image label: 5
+
+                            
+                            
+                            
+                            
+                            
+                ==* +@%=    
+        ..-+*%%%%%#*%%*:    
+       .%%%%%%%%%%-::..     
+        #%%%%%**%%          
+        :+-%%#  .+          
+           +%-              
+           =%*              
+            *%:             
+            .%#+-           
+             :%%%=          
+              .*%%+         
+                -%%*        
+                 %%%:       
+              .=*%%#        
+            .+%%%%%*        
+           =#%%%%#:         
+         :#%%%%*:           
+       *#%%%%*:             
+    .*#%%%%%=               
+    =%%%#==                 
+                            
+                            
+                            
+
+Image successfully decoded!
+```
 <!-- MNIST-RESULTS-END -->
 
 ## Roadmap
