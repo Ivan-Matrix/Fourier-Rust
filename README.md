@@ -6,16 +6,7 @@
 
 天时地利人和，本项目初衷绕过 GPU 和 CUDA ，减轻被支配的压力。
 
-## MNIST Dataset Reader
-
-This project currently reads the MNIST handwritten digit dataset.
-
-- Training images: 60,000
-- Image dimensions: 28 × 28
-- Input features: 784
-- Labels: 0–9
-
-### Latest Run
+## 读取 MNIST 数据
 
 <!-- MNIST-RESULTS-START -->
 ```text
@@ -58,13 +49,3 @@ First image label: 5
 Image successfully decoded!
 ```
 <!-- MNIST-RESULTS-END -->
-
-## Roadmap
-
-- [x] XOR neural network
-- [x] MNIST dataset reader
-- [ ] Matrix operations in Rust
-- [ ] Neural network implementation
-- [ ] Backpropagation
-- [ ] CPU-based MNIST training
-- [ ] Accuracy evaluation
