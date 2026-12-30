@@ -34,7 +34,7 @@ fn main() {
 
     // Configure the Fourier model.
     let config = FitConfig {
-        max_terms: 10,
+        max_terms: 5,
         max_order: 3,
         max_candidates: 100_000,
         min_score: 1e-8,
