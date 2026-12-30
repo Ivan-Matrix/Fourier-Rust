@@ -2,45 +2,116 @@ name: Rust CI
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
+    paths-ignore:
+      - README.md
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   build:
-    name: Build and Test
+    name: Build, Test and Update README
     runs-on: ubuntu-latest
 
     steps:
+      # Checkout repository
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
+      # Install Rust
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
 
+      # Cache dependencies
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
 
-      - name: Format Rust code
-        run: cargo fmt --all
-
+      # Check formatting
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      # Run Clippy
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features -- -D warnings
 
+      # Build release
       - name: Build release
         run: cargo build --release --all-targets
 
+      # Run tests
       - name: Run tests
         run: cargo test --all-targets
+
+      # Run demo and save output
+      - name: Run demo
+        run: cargo run --release --example demo > demo_output.txt
+
+      # Update README
+      - name: Update README
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md")
+          output_file = Path("demo_output.txt")
+
+          start = "<!-- DEMO_OUTPUT_START -->"
+          end = "<!-- DEMO_OUTPUT_END -->"
+
+          if not readme.exists():
+              raise RuntimeError("README.md not found")
+
+          content = readme.read_text(encoding="utf-8")
+          output = output_file.read_text(encoding="utf-8").rstrip()
+
+          if start not in content or end not in content:
+              raise RuntimeError("README output markers not found")
+
+          if content.index(start) > content.index(end):
+              raise RuntimeError("README output markers are in the wrong order")
+
+          result = (
+              start + "\n"
+              + "```text\n"
+              + output + "\n"
+              + "```\n"
+              + end
+          )
+
+          before, remainder = content.split(start, 1)
+          _, after = remainder.split(end, 1)
+
+          readme.write_text(
+              before + result + after,
+              encoding="utf-8"
+          )
+          PY
+
+      # Commit updated README
+      - name: Commit README output
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: update Fourier demo output"
+            git push
+          else
+            echo "README output is already up to date."
+          fi
