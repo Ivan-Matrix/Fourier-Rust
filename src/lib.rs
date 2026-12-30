@@ -66,11 +66,7 @@ impl FourierModel {
         inputs.iter().map(|x| self.predict(x)).collect()
     }
 
-    pub fn rmse(
-        &self,
-        inputs: &[Vec<f64>],
-        targets: &[f64],
-    ) -> Result<f64, String> {
+    pub fn rmse(&self, inputs: &[Vec<f64>], targets: &[f64]) -> Result<f64, String> {
         if inputs.len() != targets.len() || inputs.is_empty() {
             return Err("Invalid evaluation data".into());
         }
@@ -160,10 +156,7 @@ fn generate_frequencies(
 
 /// 构建设计矩阵：
 /// [1, cos(w1*x), sin(w1*x), cos(w2*x), sin(w2*x), ...]
-fn build_matrix(
-    inputs: &[Vec<f64>],
-    frequencies: &[Vec<i32>],
-) -> DMatrix<f64> {
+fn build_matrix(inputs: &[Vec<f64>], frequencies: &[Vec<i32>]) -> DMatrix<f64> {
     let n = inputs.len();
     let p = 1 + 2 * frequencies.len();
 
@@ -206,11 +199,7 @@ fn solve_coefficients(
 ///
 /// 这里分别归一化 cos 和 sin 列，
 /// 使用两者相关性的平方和作为快速贪心评分。
-fn candidate_score(
-    inputs: &[Vec<f64>],
-    residual: &DVector<f64>,
-    frequency: &[i32],
-) -> f64 {
+fn candidate_score(inputs: &[Vec<f64>], residual: &DVector<f64>, frequency: &[i32]) -> f64 {
     let n = inputs.len() as f64;
 
     let mut mean_cos = 0.0;
@@ -272,8 +261,8 @@ pub fn fit(
 
     if dimensions == 0
         || inputs
-                .iter()
-                .any(|x| x.len() != dimensions || x.iter().any(|v| !v.is_finite()))
+            .iter()
+            .any(|x| x.len() != dimensions || x.iter().any(|v| !v.is_finite()))
         || targets.iter().any(|v| !v.is_finite())
     {
         return Err("Invalid input values or dimensions".into());
@@ -283,11 +272,7 @@ pub fn fit(
         return Err("max_order and max_terms must be positive".into());
     }
 
-    let candidates = generate_frequencies(
-        dimensions,
-        config.max_order,
-        config.max_candidates,
-    );
+    let candidates = generate_frequencies(dimensions, config.max_order, config.max_candidates);
 
     if candidates.is_empty() {
         return Err("No candidate frequencies generated".into());
@@ -312,11 +297,7 @@ pub fn fit(
             .enumerate()
             .filter(|(i, _)| !selected_indices[*i])
             .map(|(i, frequency)| {
-                let score = candidate_score(
-                    inputs,
-                    &residual,
-                    frequency,
-                );
+                let score = candidate_score(inputs, &residual, frequency);
 
                 (i, score)
             })
@@ -337,8 +318,7 @@ pub fn fit(
         selected.push(candidates[index].clone());
 
         // 对所有已选频率重新做最小二乘拟合
-        let (new_coefficients, new_residual) =
-            solve_coefficients(inputs, &y, &selected)?;
+        let (new_coefficients, new_residual) = solve_coefficients(inputs, &y, &selected)?;
 
         coefficients = new_coefficients;
         residual = new_residual;
