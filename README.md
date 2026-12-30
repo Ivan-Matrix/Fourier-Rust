@@ -1,5 +1,7 @@
 ## 输出
 
+本程序随着新增的数据而进化。
+
 <!-- DEMO_OUTPUT_START -->
 ```text
 === Six-dimensional Fourier Fitting ===
