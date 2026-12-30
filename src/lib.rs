@@ -56,17 +56,13 @@ impl FourierModel {
                 .map(|(v, w)| v * (*w as f64))
                 .sum();
 
-            result += term.cos_coeff * phase.cos()
-                + term.sin_coeff * phase.sin();
+            result += term.cos_coeff * phase.cos() + term.sin_coeff * phase.sin();
         }
 
         Ok(result)
     }
 
-    pub fn predict_batch(
-        &self,
-        inputs: &[Vec<f64>],
-    ) -> Result<Vec<f64>, String> {
+    pub fn predict_batch(&self, inputs: &[Vec<f64>]) -> Result<Vec<f64>, String> {
         inputs.iter().map(|x| self.predict(x)).collect()
     }
 
@@ -157,14 +153,7 @@ fn generate_frequencies(
     let mut output = Vec::new();
     let mut current = vec![0; dimensions];
 
-    recurse(
-        0,
-        max_order,
-        0,
-        &mut current,
-        &mut output,
-        max_candidates,
-    );
+    recurse(0, max_order, 0, &mut current, &mut output, max_candidates);
 
     output
 }
@@ -282,9 +271,9 @@ pub fn fit(
     let dimensions = inputs[0].len();
 
     if dimensions == 0
-        || inputs.iter().any(|x| {
-            x.len() != dimensions || x.iter().any(|v| !v.is_finite())
-        })
+        || inputs
+                .iter()
+                .any(|x| x.len() != dimensions || x.iter().any(|v| !v.is_finite()))
         || targets.iter().any(|v| !v.is_finite())
     {
         return Err("Invalid input values or dimensions".into());
