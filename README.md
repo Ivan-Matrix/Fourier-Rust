@@ -6,46 +6,8 @@
 > 
 > 制造一个从自然语言到机器码的直通车。
 
-## 读取 MNIST 数据
+## 输出
 
-<!-- MNIST-RESULTS-START -->
-```text
-MNIST Dataset Loaded!
-Images: 60000
-Labels: 60000
-Image size: 28 x 28
-
-First image label: 5
-
-                            
-                            
-                            
-                            
-                            
-                ==* +@%=    
-        ..-+*%%%%%#*%%*:    
-       .%%%%%%%%%%-::..     
-        #%%%%%**%%          
-        :+-%%#  .+          
-           +%-              
-           =%*              
-            *%:             
-            .%#+-           
-             :%%%=          
-              .*%%+         
-                -%%*        
-                 %%%:       
-              .=*%%#        
-            .+%%%%%*        
-           =#%%%%#:         
-         :#%%%%*:           
-       *#%%%%*:             
-    .*#%%%%%=               
-    =%%%#==                 
-                            
-                            
-                            
-
-Image successfully decoded!
-```
-<!-- MNIST-RESULTS-END -->
+<!-- DEMO_OUTPUT_START -->
+Waiting for GitHub Actions to generate demo output.
+<!-- DEMO_OUTPUT_END -->
