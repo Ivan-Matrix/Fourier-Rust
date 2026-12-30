@@ -44,3 +44,4 @@ fn main() {
     );
 
     println!("RMSE: {:.10}", model.rmse(&inputs, &targets).unwrap());
+}
