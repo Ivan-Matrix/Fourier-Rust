@@ -1,15 +1,16 @@
 use fourier_highdim::{fit, FitConfig};
 
 fn target(x: &[f64]) -> f64 {
-    1.2 + 2.0 * (x[0] + 2.0 * x[1]).cos() + 0.7 * (2.0 * x[2] - x[3]).sin()
+    1.2 + 2.0 * (x[0] + 2.0 * x[1]).cos()
+        + 0.7 * (2.0 * x[2] - x[3]).sin()
 }
 
 fn main() {
+    // Generate sample data.
     let n = 1000;
     let mut inputs = Vec::with_capacity(n);
     let mut targets = Vec::with_capacity(n);
 
-    // 确定性生成训练样本，范围为 [-PI, PI]
     for i in 0..n {
         let t = i as f64;
 
@@ -26,6 +27,7 @@ fn main() {
         targets.push(y);
     }
 
+    // Configure the Fourier model.
     let config = FitConfig {
         max_terms: 8,
         max_order: 3,
@@ -33,15 +35,30 @@ fn main() {
         min_score: 1e-8,
     };
 
-    let model = fit(&inputs, &targets, &config).unwrap();
+    // Fit the model.
+    let model = fit(&inputs, &targets, &config)
+        .expect("Fourier fitting failed");
 
+    // Display results.
+    println!("=== High-dimensional Fourier Fitting ===");
+    println!("Number of samples: {}", n);
+    println!("Number of dimensions: 4");
     println!("Bias: {:.6}", model.bias);
-    println!("Selected frequencies:");
 
-    println!(
-        "{:?} => cos={:.6}, sin={:.6}",
-        term.frequency, term.cos_coeff, term.sin_coeff
-    );
+    println!("\nSelected frequencies:");
 
-    println!("RMSE: {:.10}", model.rmse(&inputs, &targets).unwrap());
+    for term in &model.terms {
+        println!(
+            "{:?} => cos={:.6}, sin={:.6}",
+            term.frequency,
+            term.cos_coeff,
+            term.sin_coeff
+        );
+    }
+
+    let rmse = model
+        .rmse(&inputs, &targets)
+        .expect("Failed to calculate RMSE");
+
+    println!("\nTraining RMSE: {:.10}", rmse);
 }
