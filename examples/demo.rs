@@ -1,8 +1,7 @@
 use fourier_highdim::{fit, FitConfig};
 
 fn target(x: &[f64]) -> f64 {
-    1.5
-        + 2.0 * (x[0] + 2.0 * x[1]).cos()
+    1.5 + 2.0 * (x[0] + 2.0 * x[1]).cos()
         + 1.3 * (2.0 * x[2] - x[3]).sin()
         + 0.8 * (x[0] - x[4] + x[5]).cos()
         + 1.1 * (2.0 * x[1] + x[3] - x[5]).sin()
@@ -42,8 +41,7 @@ fn main() {
     };
 
     // Fit the model.
-    let model = fit(&inputs, &targets, &config)
-        .expect("Fourier fitting failed");
+    let model = fit(&inputs, &targets, &config).expect("Fourier fitting failed");
 
     // Display results.
     println!("=== Six-dimensional Fourier Fitting ===");
