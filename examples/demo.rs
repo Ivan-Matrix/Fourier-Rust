@@ -1,8 +1,7 @@
 use fourier_highdim::{fit, FitConfig};
 
 fn target(x: &[f64]) -> f64 {
-    1.2 + 2.0 * (x[0] + 2.0 * x[1]).cos()
-        + 0.7 * (2.0 * x[2] - x[3]).sin()
+    1.2 + 2.0 * (x[0] + 2.0 * x[1]).cos() + 0.7 * (2.0 * x[2] - x[3]).sin()
 }
 
 fn main() {
@@ -36,8 +35,7 @@ fn main() {
     };
 
     // Fit the model.
-    let model = fit(&inputs, &targets, &config)
-        .expect("Fourier fitting failed");
+    let model = fit(&inputs, &targets, &config).expect("Fourier fitting failed");
 
     // Display results.
     println!("=== High-dimensional Fourier Fitting ===");
@@ -50,9 +48,7 @@ fn main() {
     for term in &model.terms {
         println!(
             "{:?} => cos={:.6}, sin={:.6}",
-            term.frequency,
-            term.cos_coeff,
-            term.sin_coeff
+            term.frequency, term.cos_coeff, term.sin_coeff
         );
     }
 
